@@ -13,7 +13,15 @@ test('each agent starts, continues and signs in with fixed commands', () => {
   assert.strictEqual(agents.command({ kind: 'agent', agent: 'antigravity', native: 'abc123' }), 'agy --conversation abc123');
   assert.strictEqual(agents.command({ kind: 'agent', agent: 'kimi', native: 'session_22b5b891-839e' }), 'kimi -S session_22b5b891-839e');
   assert.strictEqual(agents.command({ kind: 'agentLogin', agent: 'codex' }), 'codex login');
-  assert.match(agents.command({ kind: 'agentInstall', agent: 'grok' }), /x\.ai\/cli\/install\.ps1/);
+  assert.match(agents.command({ kind: 'agentInstall', agent: 'grok' }, 'win32'), /x\.ai\/cli\/install\.ps1/);
+});
+
+test('macOS and Linux install an agent with its shell installer, never PowerShell', () => {
+  for (const platform of ['darwin', 'linux']) {
+    assert.strictEqual(agents.command({ kind: 'agentInstall', agent: 'grok' }, platform), 'curl -fsSL https://x.ai/cli/install.sh | bash');
+    assert.strictEqual(agents.command({ kind: 'agentInstall', agent: 'antigravity' }, platform), 'curl -fsSL https://antigravity.google/cli/install.sh | bash');
+    assert.strictEqual(agents.command({ kind: 'agentInstall', agent: 'codex' }, platform), 'npm install -g @openai/codex');
+  }
 });
 
 test('nothing from the window reaches the command line', () => {

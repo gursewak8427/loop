@@ -31,7 +31,7 @@ Claude Code is one terminal and one conversation. Real work quickly turns into f
 
 ## Requirements
 
-- Windows 10 or 11. macOS runs from source (see [CONTRIBUTING.md](CONTRIBUTING.md)); Linux should too, but is untested.
+- Windows 10 or 11, or macOS (built from source with one command, see [Install on a Mac](#install-on-a-mac)). Linux should work too, but is untested.
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) installed and signed in (`claude` on your `PATH`).
 - For the phone: [Tailscale](https://tailscale.com) on the PC and the phone.
 
@@ -50,6 +50,26 @@ npm start        # runs Loop from source
 To look around without your own sessions, `npm run demo` starts Loop on made-up projects instead. Your own `~/.claude` and Loop settings are not touched.
 
 `npm run pack` builds the app into `release\win-unpacked\Loop.exe`, and `npm run dist` builds an installer.
+
+## Install on a Mac
+
+You need Node 24 (the script installs it for you if you use [nvm](https://github.com/nvm-sh/nvm)) and Claude Code. Then:
+
+```
+git clone https://github.com/gursewak8427/loop.git
+cd loop
+./scripts/install-mac.sh
+```
+
+This installs the dependencies, builds an unsigned `Loop.app`, copies it to `~/Applications` and opens it. It works on Apple silicon and Intel Macs. The phone app is optional and needs Flutter (`npm run web`); Loop runs without it.
+
+Because you built the app yourself, macOS does not quarantine it. If you copy `Loop.app` to another Mac, macOS will block it the first time: right-click it, choose **Open**, then **Open** again (or run `xattr -dr com.apple.quarantine /path/to/Loop.app`).
+
+If something does not work on a Mac:
+
+- **A session opens on a theme picker or "Welcome to Claude Code".** The `claude` Loop found is old or has never finished its first run. Run `claude update`, then `claude` once in a terminal and finish the prompts. Check which one Loop uses with `which claude` in a new terminal.
+- **`claude` or `codex` is "not found" inside Loop.** Loop reads your `PATH` from your login shell. Make sure the folder that holds the program is added in `~/.zshrc` (or `~/.zprofile`), not only set for one terminal, and that the Node version that installed `codex` is the default one in nvm.
+- **Loop asks about "Bypass Permissions" the first time.** That is Claude Code's own one-time warning, shown because the session starts with `--dangerously-skip-permissions`. Change or clear the flag in Loop's settings if you do not want it.
 
 ## Use it from your phone
 

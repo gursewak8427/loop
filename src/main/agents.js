@@ -42,6 +42,8 @@ const AGENTS = {
     resume: (id) => `grok --resume ${id}`,
     last: 'grok -c',
     install: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://x.ai/cli/install.ps1 | iex"',
+    // macOS and Linux: the vendor's own shell installer.
+    installUnix: 'curl -fsSL https://x.ai/cli/install.sh | bash',
   },
   antigravity: {
     name: 'Gemini',
@@ -54,6 +56,7 @@ const AGENTS = {
     resume: (id) => `agy --conversation ${id}`,
     last: 'agy -c',
     install: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://antigravity.google/cli/install.ps1 | iex"',
+    installUnix: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
   },
   kimi: {
     name: 'Kimi',
@@ -79,12 +82,13 @@ function get(id) {
 // What a tab runs. kind: 'agent' (a session), 'agentLogin' or 'agentInstall'.
 // A session continues its own conversation when Loop knows its id, else the
 // latest one in the folder, else starts fresh.
-function baseCommand(o) {
+function baseCommand(o, platform = process.platform) {
   const a = get(o.agent);
   if (o.kind === 'agentLogin') return a.login;
   if (o.kind === 'agentInstall') {
     if (!a.install) throw new Error(`Install ${a.tool} from its own website.`);
-    return a.install;
+    // The Windows installers are PowerShell; on macOS and Linux an agent can name its own.
+    return platform === 'win32' ? a.install : a.installUnix || a.install;
   }
   if (o.native) {
     if (!NATIVE_RE.test(String(o.native))) throw new Error('That conversation id is not valid.');
@@ -94,8 +98,8 @@ function baseCommand(o) {
 }
 
 // With a model chosen for the session, for an agent that takes one.
-function command(o) {
-  const base = baseCommand(o);
+function command(o, platform = process.platform) {
+  const base = baseCommand(o, platform);
   const a = get(o.agent);
   const m = String(o.model || '');
   if (o.kind !== 'agent' || !m || !a.model || !/^[A-Za-z0-9._-]{1,80}$/.test(m)) return base;
