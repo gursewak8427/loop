@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or update Loop on a server (Linux or macOS), from the newest public release.
-#   curl -fsSL https://raw.githubusercontent.com/gursewak8427/loop/main/install.sh | bash
+#   curl -fsSL https://loop.prismaple.com/install | bash
 # Loop's settings and sessions live in ~/.config/Loop and are never touched here.
 # LOOP_DIR (default ~/loop) picks the folder; LOOP_NO_SERVICE=1 skips starting it.
 set -euo pipefail
@@ -14,7 +14,9 @@ need tar "sudo apt install tar"
 [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ] || { say "Loop needs Node 22 or newer (this is $(node -v))."; exit 1; }
 
 say "Asking for the newest Loop…"
-URL=$(curl -fsSL -H 'User-Agent: loop-install' https://api.github.com/repos/gursewak8427/loop/releases/latest \
+URL=$(curl -fsSL -H 'User-Agent: loop-install' https://loop.prismaple.com/api/public/release 2>/dev/null \
+  | grep -o '"url":"[^"]*loop-server-[^"]*\.tar\.gz"' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/' || true)
+[ -n "$URL" ] || URL=$(curl -fsSL -H 'User-Agent: loop-install' https://api.github.com/repos/gursewak8427/loop/releases/latest \
   | grep -o '"browser_download_url": *"[^"]*loop-server-[^"]*\.tar\.gz"' | head -1 | sed 's/.*"\(https[^"]*\)"/\1/')
 [ -n "$URL" ] || { say "The newest release has no server package yet. Try again later."; exit 1; }
 
